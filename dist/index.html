@@ -1,0 +1,1419 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101525">
+  <meta name="description" content="从小鸡成长为灭霸鸡，搭配两项技能，挑战五个章节的像素风回合制 RPG。">
+  <title>小鸡大冒险</title>
+  <style>
+:root {
+  color-scheme: dark;
+  font-family: "Geist", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+  color: #edf0f6;
+  background: #101525;
+  font-synthesis: none;
+  --panel: #171e30;
+  --inset: #12192a;
+  --line: #2a344a;
+  --muted: #a8b3c9;
+  --dim: #8492ad;
+  --gold: #ffcd71;
+  --mint: #7ee5b6;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 280px; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; }
+[hidden] { display: none !important; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+canvas { image-rendering: pixelated; }
+h1, h2, h3, p, dl, ol { margin: 0; }
+canvas[data-icon] { width: 20px; height: 20px; flex: none; vertical-align: middle; }
+
+.topbar { background: #141a2b; border-bottom: 1px solid #2a3145; }
+.top-inner {
+  max-width: 1440px;
+  margin: auto;
+  min-height: 76px;
+  padding: 12px 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand { color: inherit; text-decoration: none; display: flex; align-items: center; gap: 12px; }
+.brand-icon {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  border-radius: 11px;
+  background: #342a2b;
+  border: 1px solid #775437;
+}
+.brand-icon canvas { width: 32px; height: 32px; }
+.brand strong { display: block; color: #fff2d8; font-size: 21px; line-height: 1.2; letter-spacing: .07em; }
+.brand small { display: block; margin-top: 5px; font: 700 10px/1.1 "Courier New", monospace; color: #d0aa73; letter-spacing: .19em; }
+.top-tools { display: flex; align-items: center; gap: 9px; }
+.save-status { color: var(--muted); font-size: .8125rem; white-space: nowrap; margin-right: 8px; }
+.save-status::before { display: inline-block; content: ""; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: #76dcb0; }
+.save-status[data-failed]::before { background: #f68f90; }
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: #192134;
+  color: #c8d2e4;
+}
+.icon-button:hover, .quiet-button:hover { background: #242d43; border-color: #45536d; }
+.help-icon { display: grid; place-items: center; width: 18px; height: 18px; border: 1.5px solid currentColor; border-radius: 50%; font: 700 12px/1 system-ui, sans-serif; }
+
+.layout {
+  display: grid;
+  grid-template-columns: 252px minmax(0, 1fr);
+  gap: 20px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 22px 34px 26px;
+}
+.sidebar { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.panel { border: 1px solid var(--line); background: var(--panel); border-radius: 13px; box-shadow: 0 4px 14px #090f1c44; min-width: 0; }
+.panel-heading { display: flex; align-items: center; gap: 8px; }
+.panel-heading h2 { font-size: 1rem; line-height: 1.4; letter-spacing: .025em; }
+.character-panel, .map-panel { padding: 15px; }
+.character-identity { display: flex; align-items: center; gap: 11px; margin: 15px 0; }
+.portrait { display: grid; place-items: center; width: 60px; height: 60px; background: #242d43; border: 1px solid #39435c; border-radius: 10px; flex: none; }
+.portrait canvas { width: 56px; height: 56px; }
+.character-identity h3 { margin-bottom: 5px; font-size: 1.05rem; }
+.level { color: var(--gold); font: 700 .875rem/1.2 "Courier New", monospace; letter-spacing: .035em; }
+.meter-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: .8125rem; margin-bottom: 6px; }
+.meter { height: 7px; border-radius: 5px; background: #0c1220; overflow: hidden; border: 1px solid #313b4d; }
+.meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #eca64b, #ffd775); transition: width .23s ease-out; }
+.mini-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 13px 0; }
+.mini-stats div { display: flex; justify-content: space-between; gap: 4px; align-items: center; padding: 6px 7px; background: #12192a; border: 1px solid #283247; border-radius: 6px; }
+.mini-stats dt { color: var(--muted); font-size: .8125rem; display: flex; align-items: center; gap: 4px; }
+.mini-stats canvas { width: 14px; height: 14px; }
+.mini-stats dd { margin: 0; font: 700 .875rem/1.2 "Courier New", monospace; }
+.character-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.quiet-button { position: relative; display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 42px; padding: 5px; background: #20293d; border: 1px solid #354158; border-radius: 7px; font-size: .8125rem; white-space: nowrap; }
+.quiet-button canvas { width: 15px; height: 15px; }
+.point-dot { position: absolute; width: 7px; height: 7px; top: 4px; right: 4px; background: var(--gold); border-radius: 50%; }
+
+.chapter-list { list-style: none; padding: 0; display: grid; gap: 7px; margin-top: 12px; }
+.chapter-button {
+  width: 100%;
+  min-height: 51px;
+  display: grid;
+  grid-template-columns: 31px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid #263147;
+  background: #141b2e;
+}
+.chapter-button:hover:enabled { background: #252e41; }
+.chapter-button[aria-current="step"] { border-color: #927047; background: #352b2e; }
+.chapter-button:disabled { color: #9ba8c0; opacity: .77; }
+.map-icon { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 6px; background: #252f45; }
+.chapter-button[aria-current="step"] .map-icon { background: #514139; }
+.chapter-label { display: grid; gap: 2px; }
+.chapter-label strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; }
+.chapter-label small { color: #a4b0c6; font-size: .75rem; }
+.chapter-button[aria-current="step"] .chapter-label small { color: var(--gold); }
+.chapter-button .chapter-marker { width: 15px; height: 15px; }
+
+main { min-width: 0; }
+.landscape { position: relative; isolation: isolate; overflow: hidden; min-height: 285px; height: clamp(290px, 27vw, 370px); border: 1px solid #37475e; border-radius: 14px; background: #324f70; display: flex; flex-direction: column; justify-content: space-between; padding: 22px 24px 17px; }
+.landscape > canvas, .arena > canvas { position: absolute; z-index: -2; width: 100%; height: 100%; inset: 0; object-fit: cover; }
+.landscape-shade { position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, #151b2bbf, #1720315d 32%, transparent 67%), linear-gradient(0deg, #111729ee, #151b2bb0 11%, transparent 36%); }
+.hero-head { align-self: start; }
+.chapter-kicker { color: #ffdc93; font-size: .875rem; font-weight: 750; letter-spacing: .24em; }
+.hero-head h1 { margin: 5px 0 9px; font-size: clamp(2.125rem, 4.1vw, 3.5rem); letter-spacing: .08em; line-height: 1.1; color: #fff7de; font-weight: 850; text-shadow: 0 3px 0 #263044, 0 5px 12px #101525aa; }
+.hero-info { color: #edf0ed; background: #182535b3; border: 1px solid #e1e7ee45; display: inline-block; padding: 4px 8px; border-radius: 5px; font-size: .8125rem; }
+.hero-footer { display: flex; justify-content: space-between; gap: 12px; align-items: end; }
+.story { max-width: 42rem; color: #f0f1ed; font-size: .9375rem; line-height: 1.6; text-shadow: 0 1px 4px #090f1c; }
+.progress-pill { flex: none; display: flex; align-items: center; gap: 6px; background: #1b263bcc; border: 1px solid #71819b75; border-radius: 7px; padding: 5px 8px; font-size: .8125rem; color: #fff0c9; }
+.progress-pill canvas { width: 16px; height: 16px; }
+
+.battle-grid { display: grid; grid-template-columns: minmax(0, 2.5fr) minmax(215px, 1fr); gap: 15px; margin-top: 16px; }
+.battle-panel, .log-panel { padding: 14px; }
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 7px; margin-bottom: 11px; }
+.encounter-tag { color: var(--muted); font-size: .8125rem; white-space: nowrap; }
+.arena { position: relative; isolation: isolate; height: clamp(166px, 15vw, 224px); border: 1px solid #3c4a5a; border-radius: 9px; background: #1f3447; overflow: hidden; }
+.arena > canvas { object-fit: fill; }
+.combatant { position: absolute; top: 9px; width: min(34%, 152px); background: #10192acf; padding: 6px 8px; border: 1px solid #9db3c840; border-radius: 6px; }
+.player-hud { left: 10px; }
+.enemy-hud { right: 10px; text-align: right; }
+.combatant-name { font-size: .875rem; color: #fff2d8; font-weight: 700; margin-bottom: 5px; }
+.enemy-hud .combatant-name { color: #ffd2d1; }
+.health-meter i { background: linear-gradient(90deg, #39b987, #83edb3); }
+.enemy-meter i { background: linear-gradient(90deg, #d64e65, #ff928d); }
+.hp-label { color: #d5e1e7; margin-top: 4px; font: 700 .75rem/1 "Courier New", monospace; }
+.intent { display: flex; align-items: center; justify-content: center; gap: 5px; text-align: center; position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 12px); color: #fff0cc; background: #11192bdd; border: 1px solid #a48b5b80; border-radius: 6px; padding: 4px 8px; font-size: .75rem; }
+.intent-diamond { color: #ffc96a; font-size: .65rem; }
+.battle-banner { position: absolute; top: 49%; left: 50%; transform: translate(-50%, -50%); text-align: center; min-width: 128px; padding: 8px 14px; color: #fff1ca; background: #1b2237f2; border: 1px solid #d7a955; border-radius: 8px; font-weight: 800; }
+.action-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin-top: 10px; }
+.action {
+  min-width: 0;
+  min-height: 66px;
+  border: 1px solid #414b64;
+  border-radius: 8px;
+  background: #242d43;
+  text-align: left;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  align-items: center;
+  gap: 5px;
+  padding: 7px 5px;
+}
+.action:hover:enabled { filter: brightness(1.22); }
+.action:active:enabled, .primary-button:active { transform: translateY(1px); }
+.action[data-tone="gold"] { border-color: #8e6843; background: #3f3133; }
+.action[data-tone="violet"] { border-color: #665486; background: #332846; }
+.action[data-tone="blue"] { border-color: #466883; background: #22364d; }
+.action:disabled { opacity: .54; }
+.action-icon { width: 26px; height: 28px; display: grid; place-items: center; border-radius: 5px; background: #0d142660; }
+.action-icon canvas { width: 23px; height: 23px; }
+.action strong { display: block; margin-bottom: 3px; font-size: .875rem; line-height: 1.15; overflow-wrap: anywhere; }
+.action small { display: block; color: #d2d9e8; font-size: .75rem; line-height: 1.15; }
+.battle-bottom { display: flex; align-items: center; justify-content: space-between; min-height: 26px; gap: 7px; margin-top: 8px; }
+#battle-hint { color: var(--muted); font-size: .8125rem; line-height: 1.45; }
+.retreat-button { flex: none; padding-inline: 8px; }
+.primary-button { min-height: 42px; flex: none; border: 1px solid #ffd279; border-radius: 7px; background: #ffc96e; padding: 7px 12px; color: #282031; font-weight: 800; font-size: .875rem; }
+.primary-button:hover:enabled { background: #ffdf9e; }
+.primary-button:disabled { opacity: .5; }
+
+.log-panel { background: #161d2e; }
+.combat-log { list-style: none; margin-top: 11px; padding: 0; display: flex; flex-direction: column; overflow-y: auto; max-height: 312px; scrollbar-color: #465471 transparent; overscroll-behavior: contain; }
+.combat-log li { display: grid; grid-template-columns: 7px minmax(0, 1fr); gap: 8px; color: #c5d0e3; line-height: 1.55; font-size: .875rem; padding: 9px 3px; border-bottom: 1px solid #2a3447; }
+.combat-log li::before { content: ""; width: 5px; height: 5px; border-radius: 1px; margin-top: .55em; background: #8f9fba; }
+.combat-log li[data-tone="good"] { color: #a9efd0; }
+.combat-log li[data-tone="good"]::before { background: #7fe6b7; }
+.combat-log li[data-tone="warn"] { color: #ffcd8c; }
+.combat-log li[data-tone="warn"]::before { background: #ffbf65; }
+.game-footer { display: flex; justify-content: space-between; gap: 8px; color: var(--dim); font-size: .75rem; padding: 14px 2px 0; line-height: 1.65; }
+kbd { display: inline-block; min-width: 17px; text-align: center; color: #c3cee0; border: 1px solid #394660; background: #1d263b; border-radius: 4px; font: 700 .75rem/1.4 "Courier New", monospace; }
+
+dialog { width: min(calc(100% - 20px), 610px); max-height: min(86dvh, 780px); padding: 16px; background: #192134; border: 1px solid #586782; border-radius: 13px; box-shadow: 0 16px 70px #030609b0; color: #edf0f6; overflow: auto; }
+dialog::backdrop { background: #080d1ab8; }
+.dialog-heading { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin-bottom: 10px; }
+.dialog-heading h2 { font-size: 1.25rem; color: #fff1d2; }
+.dialog-heading button { font-size: 1.5rem; }
+.dialog-description { color: #c0cce0; font-size: .9375rem; margin: 10px 0; line-height: 1.6; }
+.dialog-points { color: var(--gold); font-weight: 750; margin: 0 0 9px; }
+.dialog-list { display: grid; gap: 8px; }
+.upgrade-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px; border: 1px solid #394760; background: #151d2e; border-radius: 8px; }
+.upgrade-row > div { min-width: 0; }
+.upgrade-row strong { font-size: .9375rem; }
+.upgrade-row small { display: block; color: #b1bfd7; font-size: .8125rem; line-height: 1.4; margin-top: 3px; }
+.upgrade-row[data-locked] { opacity: .64; }
+.upgrade-actions { display: flex; flex-wrap: wrap; gap: 4px; justify-content: end; max-width: 190px; }
+.upgrade-actions button { min-height: 42px; padding: 4px 7px; }
+.upgrade-actions .quiet-button:disabled { opacity: .5; }
+.slots { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 10px; }
+.slot { min-height: 44px; text-align: center; padding: 5px; border: 1px solid #445270; border-radius: 7px; background: #222c42; font-size: .875rem; }
+.slot[aria-pressed="true"] { border-color: #c89b57; background: #3b3034; color: #ffe1a1; }
+.help-list { padding-left: 1.25rem; color: #c9d3e5; line-height: 1.7; font-size: .9375rem; }
+.reset-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 13px; }
+.toast { position: fixed; z-index: 3; bottom: max(15px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(calc(100% - 24px), 540px); padding: 8px 14px; border: 1px solid #d1ab62; border-radius: 7px; color: #fff0c6; background: #232a3b; box-shadow: 0 3px 14px #080c17be; font-size: .875rem; }
+
+@media (max-width: 1100px) {
+  .layout { grid-template-columns: 227px minmax(0, 1fr); gap: 14px; padding-inline: 18px; }
+  .top-inner { padding-inline: 18px; }
+  .battle-grid { grid-template-columns: minmax(0, 1fr) minmax(168px, .36fr); gap: 10px; }
+  .battle-panel, .log-panel { padding: 10px; }
+  .action { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 4px; }
+}
+
+@media (max-width: 850px) {
+  .layout { grid-template-columns: 200px minmax(0, 1fr); }
+  .character-panel, .map-panel { padding: 10px; }
+  .battle-grid { grid-template-columns: minmax(0, 1fr); }
+  .combat-log { max-height: 144px; }
+  .landscape { height: 270px; min-height: 0; }
+}
+
+@media (max-width: 610px) {
+  .top-inner { min-height: 61px; padding: 8px 10px; }
+  .brand { gap: 7px; }
+  .brand strong { font-size: 1.06rem; }
+  .brand small { font-size: 9px; margin-top: 4px; }
+  .brand-icon { width: 38px; height: 38px; }
+  .top-tools { gap: 5px; }
+  .top-tools .icon-button { width: 44px; height: 44px; }
+  .save-status { margin-right: 1px; font-size: .75rem; }
+  .save-status::before { display: none; }
+  .layout { display: flex; flex-direction: column; padding: 9px 8px 17px; gap: 9px; }
+  .sidebar { display: contents; }
+  .character-panel { order: -2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 8px; align-items: center; }
+  .character-panel > .panel-heading { display: none; }
+  .character-identity { grid-column: 1; grid-row: 1 / 3; margin: 0 0 4px; gap: 7px; }
+  .portrait { width: 43px; height: 43px; }
+  .portrait canvas { width: 41px; height: 41px; }
+  .character-identity h3 { font-size: .9375rem; }
+  .character-panel .meter-meta { grid-column: 2; grid-row: 1; align-self: end; }
+  .xp-meter { grid-column: 2; grid-row: 2; align-self: start; }
+  .mini-stats { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 5px 0 7px; gap: 3px; }
+  .mini-stats div { padding: 4px 3px; gap: 1px; }
+  .mini-stats dt { gap: 2px; font-size: .75rem; }
+  .mini-stats canvas { width: 12px; height: 12px; }
+  .character-actions { grid-column: 1 / -1; }
+  .quiet-button { min-height: 44px; font-size: .875rem; }
+  .map-panel { order: 1; }
+  .chapter-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .landscape { height: 186px; padding: 10px 10px 8px; }
+  .landscape > canvas { object-position: 61% 52%; }
+  .hero-head h1 { margin-bottom: 6px; }
+  .hero-footer { gap: 5px; }
+  .story { font-size: .8125rem; line-height: 1.4; }
+  .progress-pill { gap: 2px; padding: 4px; font-size: .75rem; }
+  .progress-pill canvas { width: 13px; height: 13px; }
+  .battle-grid { margin-top: 9px; }
+  .battle-panel, .log-panel { padding: 8px; }
+  .section-head { margin-bottom: 7px; }
+  .arena { height: 155px; }
+  .action-grid { gap: 4px; margin-top: 7px; }
+  .action { min-height: 65px; padding: 4px 2px; }
+  .game-footer { padding: 6px 2px 0; }
+  .keyboard-guide { display: none; }
+}
+
+@media (max-width: 340px) {
+  .save-status { display: none; }
+  .chapter-list { grid-template-columns: 1fr; }
+  .mini-stats canvas { display: none; }
+  .upgrade-row { grid-template-columns: 20px minmax(0, 1fr); }
+  .upgrade-actions { grid-column: 2; justify-content: start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-inner">
+      <a class="brand" href="#adventure" aria-label="小鸡大冒险，返回游戏">
+        <span class="brand-icon"><canvas width="24" height="24" data-icon="logo" aria-hidden="true"></canvas></span>
+        <span><strong>小鸡大冒险</strong><small>CHICK ODYSSEY</small></span>
+      </a>
+      <div class="top-tools">
+        <span class="save-status" id="save-status" aria-live="polite">自动存档</span>
+        <button class="icon-button" id="sound-button" type="button" aria-label="开启音效" title="开启音效" aria-pressed="false"><canvas width="24" height="24" data-icon="mute" aria-hidden="true"></canvas></button>
+        <button class="icon-button" id="help-button" type="button" aria-label="玩法说明" title="玩法说明"><span class="help-icon" aria-hidden="true">?</span></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="角色和冒险地图">
+      <section class="panel character-panel" aria-labelledby="character-heading">
+        <div class="panel-heading"><canvas width="24" height="24" data-icon="person" aria-hidden="true"></canvas><h2 id="character-heading">我的小鸡</h2></div>
+        <div class="character-identity">
+          <div class="portrait"><canvas id="portrait" width="64" height="64" aria-hidden="true"></canvas></div>
+          <div><h3 id="form-name">见习小鸡</h3><span class="level" id="player-level">LV. 1</span></div>
+        </div>
+        <div class="meter-meta"><span>经验</span><span id="xp-text">0 / 40</span></div>
+        <div class="meter xp-meter" id="xp-meter" role="progressbar" aria-label="升级经验" aria-valuemin="0" aria-valuemax="40" aria-valuenow="0"><i></i></div>
+        <dl class="mini-stats" id="mini-stats"></dl>
+        <div class="character-actions">
+          <button type="button" id="attributes-button" class="quiet-button"><canvas width="24" height="24" data-icon="stats" aria-hidden="true"></canvas>属性加点<span class="point-dot" id="stat-dot" hidden></span></button>
+          <button type="button" id="skills-button" class="quiet-button"><canvas width="24" height="24" data-icon="book" aria-hidden="true"></canvas>技能配置<span class="point-dot" id="skill-dot" hidden></span></button>
+        </div>
+      </section>
+
+      <nav class="panel map-panel" aria-labelledby="map-heading">
+        <div class="panel-heading"><canvas width="24" height="24" data-icon="map" aria-hidden="true"></canvas><h2 id="map-heading">冒险地图</h2></div>
+        <ol id="chapter-list" class="chapter-list"></ol>
+      </nav>
+    </aside>
+
+    <main id="adventure" tabindex="-1">
+      <section class="landscape" aria-labelledby="chapter-title">
+        <canvas id="landscape-art" width="560" height="218" aria-hidden="true"></canvas>
+        <div class="landscape-shade"></div>
+        <div class="hero-head">
+          <div class="chapter-kicker" id="chapter-kicker">第一章</div>
+          <h1 id="chapter-title">静风草原</h1>
+          <div class="hero-info" id="chapter-level">推荐等级 Lv. 1</div>
+        </div>
+        <div class="hero-footer">
+          <div class="story" id="chapter-story">风车停了，村里的星火也不见了。小鸡循着草地上的脚印，迈出了第一步。</div>
+          <div class="progress-pill"><canvas width="24" height="24" data-icon="flag" aria-hidden="true"></canvas><span id="chapter-progress">0 / 2 已击败</span></div>
+        </div>
+      </section>
+
+      <div class="battle-grid">
+        <section class="panel battle-panel" aria-labelledby="battle-title">
+          <div class="section-head">
+            <div class="panel-heading"><canvas width="24" height="24" data-icon="swords" aria-hidden="true"></canvas><h2 id="battle-title">草地遭遇战</h2></div>
+            <span class="encounter-tag" id="battle-phase">第 1 场 / 共 2 场</span>
+          </div>
+          <div class="arena" id="arena">
+            <canvas id="arena-art" width="420" height="151" aria-hidden="true"></canvas>
+            <div class="combatant player-hud">
+              <div class="combatant-name" id="player-hud-name">见习小鸡</div>
+              <div class="meter health-meter" id="player-health" role="progressbar" aria-label="小鸡生命值"><i></i></div>
+              <div class="hp-label" id="player-hp-text"></div>
+            </div>
+            <div class="combatant enemy-hud">
+              <div class="combatant-name" id="enemy-hud-name"></div>
+              <div class="meter enemy-meter" id="enemy-health" role="progressbar" aria-label="敌人生命值"><i></i></div>
+              <div class="hp-label" id="enemy-hp-text"></div>
+            </div>
+            <div class="battle-banner" id="battle-banner" hidden></div>
+            <div class="intent" id="intent"><span class="intent-diamond" aria-hidden="true">◆</span><span id="intent-text"></span></div>
+          </div>
+          <div class="action-grid" id="actions" aria-label="战斗操作"></div>
+          <div class="battle-bottom">
+            <span id="battle-hint"></span>
+            <button class="quiet-button retreat-button" type="button" id="retreat-button" hidden>撤回营地</button>
+            <button class="primary-button" type="button" id="continue-button" hidden></button>
+          </div>
+        </section>
+
+        <section class="panel log-panel" aria-labelledby="log-heading">
+          <div class="panel-heading"><canvas width="24" height="24" data-icon="scroll" aria-hidden="true"></canvas><h2 id="log-heading">战斗记录</h2></div>
+          <ol class="combat-log" id="combat-log" aria-live="polite" aria-relevant="additions text"></ol>
+        </section>
+      </div>
+      <footer class="game-footer"><span id="game-save-note">进度保存在当前浏览器</span><span class="keyboard-guide">键盘 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> · 触屏点击操作</span></footer>
+    </main>
+  </div>
+
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-heading"><h2 id="dialog-title"></h2><button type="button" class="icon-button" id="dialog-close" aria-label="关闭">×</button></div>
+    <div id="dialog-body"></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script>
+'use strict';
+
+const PixelArt = (() => {
+  const palettes = [
+    ['#79b9da','#b3d8e2','#e0eacb','#628eb5','#55879c','#406e7b','#557d53','#395e42','#263f3b','#aab069'],
+    ['#5575a6','#adc8d3','#d8e1cf','#576a95','#446c7c','#345760','#416e56','#284c42','#1e343b','#92ac6e'],
+    ['#9187b9','#ddd0dc','#fde8d1','#726a9c','#617c9c','#52627f','#83a8b6','#4a7489','#35475f','#c4dee0'],
+    ['#713852','#bd6262','#ffbd79','#7e495e','#794751','#65384a','#a25c54','#6b3a46','#462c3e','#e28f5e'],
+    ['#3b335f','#766390','#d6a4aa','#55466e','#494063','#393754','#59436b','#372d51','#251f3b','#9e72a1'],
+  ];
+  const iconColors = {
+    g: '#ffcb70', l: '#fff0ae', o: '#e88951', d: '#9b5b58', w: '#d7e3ee',
+    s: '#8597b6', b: '#82c8f9', p: '#c0a6f9', r: '#ff9896', m: '#8fe3b8', k: '#303950',
+  };
+  const icons = {
+    logo: ['....oo......','...olloo....','..olllllo...','..llllkloo..','..llllllgggo','.ollllllooo.','olllgllllo..','olllgglllo..','.ollllllo...','..oooooo....','....o.o.....','...oo.oo....'],
+    swords: ['.w.........w','wws.......sww','.wws.....sww.','..wws...sww..','...wws.sww...','....wwsww....','.....www.....','...gsswssg...','..ggs...sgg..','...go...og...','..oo.....oo..'],
+    shield: ['..bbbbbb..','.bbwwwwbb.','bbwwsswwbb','bwsssssswb','bwssbbsswb','bwssbbsswb','.bwsssswb.','..bwsswb..','...bwwb...','....bb....'],
+    flame: ['.....l....','....ll....','...llo.o..','...loo.o..','.olloooo..','.oolloooo.','oolllooooo','oolllllooo','.ollllooo.','..oooooo..'],
+    bolt: ['.....ll...','....llg...','...llg....','..llg.....','.llgggggg.','....lggg..','...lggg...','...lgg....','..lgg.....','..lg......'],
+    wind: ['.....bbb..','...bb...b.','.......bb.','.bbbbbbb..','..........','bbbbbbbb..','........b.','....bb..b.','......bb..'],
+    star: ['.....g.....','....glg....','....glg....','gggglllgggg','.glllllllg.','..glllllg..','..gllgllg..','..glg.glg..','.ggg...ggg.'],
+    orb: ['....pp....','..ppwwpp..','.ppwwwppp.','.pwwppppp.','ppwppppppp','pppppppbbp','.ppppbbbpp','..ppbbpp..','....pp....'],
+    claw: ['........o.','.....g.oo.','..l.gg.oo.','.ll.gg.oo.','.ll.gg.oo.','.ll.gg.oo.','.ll.gg.oo.','.ll.gg.o..','.l..g.....'],
+    heart: ['.rr..rr.','rrrrrrrr','rrlrrrrr','rrrrrrrr','.rrrrrr.','..rrrr..','...rr...'],
+    person: ['....gg....','...gggg...','...gllg...','...gggg...','....gg....','..ssssss..','.sswwwwss.','.swwwwwws.','.sswwwwss.'],
+    stats: ['.......g..','.......g..','....m..g..','....m..g..','.b..m..g..','.b..m..g..','.b..m..g..','ssssssssss'],
+    book: ['...gg.gg...','.ggwwgwwgg.','.gwwgggwwg.','.gwgwgwgwg.','.gwwgggwwg.','.gwwwgwwwg.','.ggwwgwwgg.','...ggggg...'],
+    map: ['..gg..gg..','ggwgggwwgg','gwwwgwwwwg','gwmwgwmmwg','gwmmgmwwwg','gwgggwwggg','gg...gg...'],
+    scroll: ['.gggggggg.','ggllllllgg','..gwwwwg..','..gwsswg..','..gwwwwg..','..gwsswg..','..gwwwwg..','.gggggggg.'],
+    flag: ['..oooooo..','..gllloo..','..gllloo..','..oooooo..','..g.......','..g.......','..g.......','.ggg......'],
+    grass: ['..........','......g...','..m..gg...','..mm.gg...','....m.g...','..m.mgm.m.','...mmgmm..','.mmmmmmmm.'],
+    tree: ['....mm....','...mmmm...','...mmmm...','..mmmmmm..','..mmmmmm..','.mmmmmmmm.','....oo....','...oooo...'],
+    snow: ['....bb....','..bbwwbb..','...bwwb...','bbbbwwbbbb','wwwbwwbwww','...bwwb...','..bbwwbb..','....bb....'],
+    crown: ['g.......g','gg..g..gg','glg.g.glg','gllgggllg','.glllllg.','.glllllg.','.ggggggg.'],
+    lock: ['..ssss..','.ss..ss.','.ss..ss.','ssssssss','ssskssss','ssskssss','ssssssss'],
+    check: ['.........','......mm.','.....mm..','mm..mm...','.mmmm....','..mm.....'],
+    sound: ['...b....w.','..bb..w..w','bbb....w.w','bbb....w.w','bbb...w..w','..bb....w.','...b......'],
+    mute: ['...s......','..ss...w.w','sss.....w.','sss....w.w','sss.......','..ss......','...s......'],
+  };
+
+  function polygon(ctx, color, points) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    points.forEach(([x, y], index) => index ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function noise(seed) {
+    let value = seed;
+    return () => {
+      value = (Math.imul(value, 1664525) + 1013904223) >>> 0;
+      return value / 4294967296;
+    };
+  }
+
+  function pixels(ctx, rows, colors, x, y, size) {
+    rows.forEach((row, iy) => {
+      for (let ix = 0; ix < row.length; ix++) {
+        const color = colors[row[ix]];
+        if (color) {
+          ctx.fillStyle = color;
+          ctx.fillRect(x + ix * size, y + iy * size, size, size);
+        }
+      }
+    });
+  }
+
+  function icon(canvas, name) {
+    const rows = icons[name] || icons.star;
+    const ctx = canvas.getContext('2d');
+    const width = Math.max(...rows.map(row => row.length));
+    const scale = Math.max(1, Math.floor(24 / Math.max(width, rows.length)));
+    ctx.clearRect(0, 0, 24, 24);
+    pixels(ctx, rows, iconColors, Math.floor((24 - width * scale) / 2), Math.floor((24 - rows.length * scale) / 2), scale);
+  }
+
+  function cloud(ctx, x, y, scale, top, bottom) {
+    ctx.fillStyle = bottom;
+    ctx.fillRect(x, y + 9 * scale, 52 * scale, 7 * scale);
+    ctx.fillStyle = top;
+    ctx.fillRect(x + 5 * scale, y + 6 * scale, 42 * scale, 7 * scale);
+    ctx.fillRect(x + 13 * scale, y + 2 * scale, 30 * scale, 7 * scale);
+    ctx.fillRect(x + 23 * scale, y, 13 * scale, 7 * scale);
+    ctx.fillRect(x + 46 * scale, y + 9 * scale, 12 * scale, 4 * scale);
+  }
+
+  function ridge(ctx, y, amplitude, color, random, width = 560) {
+    const points = [[0, 230], [0, y]];
+    let height = y;
+    for (let x = 0; x <= width + 8; x += 5) {
+      if (x % 20 === 0) height = y + Math.floor(random() * amplitude);
+      const last = points[points.length - 1][1];
+      const next = last + Math.sign(height - last) * Math.min(3, Math.abs(height - last));
+      points.push([x, last], [x, next]);
+    }
+    points.push([width + 8, 230]);
+    polygon(ctx, color, points);
+  }
+
+  function tree(ctx, x, ground, scale, dark, light) {
+    ctx.fillStyle = dark;
+    ctx.fillRect(x, ground - 17 * scale, 3 * scale, 17 * scale);
+    for (let layer = 0; layer < 4; layer++) {
+      const y = ground - (27 - layer * 5) * scale;
+      const spread = (2 + layer * 2) * scale;
+      ctx.fillRect(x - spread, y, spread * 2 + 3 * scale, 7 * scale);
+      ctx.fillStyle = light;
+      ctx.fillRect(x - spread, y, spread + 2 * scale, 3 * scale);
+      ctx.fillStyle = dark;
+    }
+  }
+
+  function windmill(ctx, x, y) {
+    polygon(ctx, '#374b4e', [[x-18,y],[x-13,y-53],[x-8,y-61],[x+11,y-61],[x+19,y]]);
+    polygon(ctx, '#d2b686', [[x-15,y],[x-10,y-52],[x+9,y-52],[x+14,y]]);
+    polygon(ctx, '#91826f', [[x+5,y-52],[x+10,y-52],[x+15,y],[x+8,y]]);
+    polygon(ctx, '#704a55', [[x-18,y-51],[x-12,y-63],[x,y-73],[x+13,y-63],[x+18,y-51]]);
+    polygon(ctx, '#9e6460', [[x-16,y-53],[x,y-72],[x+6,y-66],[x-4,y-53]]);
+    ctx.fillStyle = '#564d52';
+    ctx.fillRect(x-4,y-13,8,13);
+    ctx.fillStyle = '#ffce7c';
+    ctx.fillRect(x-3,y-36,5,6);
+    ctx.save();
+    ctx.translate(x, y-53);
+    ctx.rotate(Math.PI / 8);
+    for (let blade = 0; blade < 4; blade++) {
+      ctx.rotate(Math.PI / 2);
+      ctx.fillStyle = '#684c52';
+      ctx.fillRect(-1,-35,3,38);
+      ctx.fillStyle = '#f1d4a0';
+      ctx.fillRect(2,-34,7,22);
+      ctx.fillStyle = '#b4977f';
+      for (let rib = -31; rib < -13; rib += 5) ctx.fillRect(2,rib,7,1);
+    }
+    ctx.restore();
+    ctx.fillStyle = '#f6cf88';
+    ctx.fillRect(x-2,y-55,5,5);
+  }
+
+  function tower(ctx, x, base, width, height, stone, edge, light) {
+    const top = base - height;
+    ctx.fillStyle = stone;
+    ctx.fillRect(x, top, width, height);
+    for (let i = 0; i < width; i += 9) ctx.fillRect(x + i, top - 6, 5, 7);
+    ctx.fillStyle = edge;
+    ctx.fillRect(x + width - 4, top, 4, height);
+    for (let y = top + 12; y < base - 5; y += 17) {
+      ctx.fillRect(x + 3, y, width - 6, 1);
+    }
+    ctx.fillStyle = '#26233a';
+    ctx.fillRect(x + Math.floor(width / 2) - 3, top + 10, 6, 12);
+    ctx.fillStyle = light;
+    ctx.fillRect(x + Math.floor(width / 2) - 1, top + 14, 2, 5);
+  }
+
+  let lastZone = -1;
+  let scene;
+  function landscape(canvas, zone) {
+    if (lastZone === zone && scene === canvas) return;
+    lastZone = zone;
+    scene = canvas;
+    const ctx = canvas.getContext('2d');
+    const [sky, haze, light, far, mid, near, grass, dirt, dark, detail] = palettes[zone];
+    const random = noise(3701 + zone);
+    const gradient = ctx.createLinearGradient(0, 0, 0, 136);
+    gradient.addColorStop(0, sky);
+    gradient.addColorStop(1, haze);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 560, 218);
+    ctx.fillStyle = light;
+    for (let y = -23; y < 24; y++) {
+      const half = Math.floor(Math.sqrt(576 - y * y));
+      ctx.fillRect(444 - half, 39 + y, half * 2, 1);
+    }
+    for (const [x, y, size] of [[18,31,1],[165,20,1.5],[264,51,1],[389,49,1.25],[485,25,1.2]]) {
+      cloud(ctx, x, y, size, light, haze);
+    }
+    for (const [x, y, size] of [[45,125,1.05],[148,128,.78],[254,128,1.4],[360,127,.9],[490,126,1.5],[560,132,1.2]]) {
+      polygon(ctx, far, [[x-85*size,y],[x-18*size,y-54*size],[x-5*size,y-55*size],[x+17*size,y-77*size],[x+24*size,y-77*size],[x+78*size,y]]);
+      polygon(ctx, mid, [[x+20*size,y-75*size],[x+78*size,y],[x+21*size,y],[x+30*size,y-24*size],[x+14*size,y-42*size]]);
+      if (zone < 3) polygon(ctx, haze, [[x-4*size,y-55*size],[x+17*size,y-77*size],[x+24*size,y-77*size],[x+43*size,y-50*size],[x+24*size,y-58*size],[x+19*size,y-51*size],[x+10*size,y-59*size]]);
+    }
+    ridge(ctx, 107, 26, mid, random);
+    for (let x = 0; x < 565; x += 7 + random() * 11) tree(ctx, Math.floor(x), 143 + Math.floor(random() * 9), .65 + random() * .5, near, mid);
+    ridge(ctx, 134, 19, near, random);
+    ridge(ctx, 158, 14, dirt, random);
+    const path = zone < 3 ? ['#b9ad74','#aaa087','#b9c9c6'][zone] : ['#c97962','#8d718f'][zone];
+    polygon(ctx, path, [[404,149],[411,149],[393,158],[366,163],[372,168],[379,172],[343,180],[272,185],[249,192],[252,199],[311,203],[345,218],[248,218],[191,202],[187,194],[208,183],[285,177],[345,172],[338,168],[345,162],[389,155]]);
+    ridge(ctx, 200, 17, dark, random);
+    for (let i = 0; i < 620; i++) {
+      const x = Math.floor(random() * 560);
+      const y = 145 + Math.floor(random() * 73);
+      ctx.fillStyle = i % 5 === 0 ? detail : i % 2 === 0 ? grass : near;
+      ctx.globalAlpha = .52;
+      ctx.fillRect(x, y, 1 + Math.floor(random() * 4), 1 + (i % 10 === 0 ? 2 : 0));
+    }
+    ctx.globalAlpha = 1;
+    if (zone === 0) {
+      tower(ctx, 287, 154, 14, 25, '#879089', '#63777b', '#c7b895');
+      tower(ctx, 301, 154, 17, 14, '#929488', '#63777b', '#d0bc95');
+      windmill(ctx, 417, 152);
+    } else if (zone === 1) {
+      for (const [x, h, s] of [[30,171,2.8],[123,157,2.2],[458,154,2.4],[511,164,3.3]]) tree(ctx, x, h, s, dark, grass);
+      tower(ctx, 365, 158, 23, 38, '#587c73', '#435961', light);
+    } else if (zone === 2) {
+      for (const [x, h, s] of [[73,173,2.1],[385,160,2.5],[465,177,3.2],[509,182,2.3]]) tree(ctx, x, h, s, dark, detail);
+      tower(ctx, 332, 156, 42, 34, '#667e97', '#3e5e79', light);
+    } else {
+      tower(ctx, 363, 161, 27, 59, far, dark, light);
+      tower(ctx, 386, 161, 47, 37, near, dark, light);
+      tower(ctx, 429, 161, 31, 74, far, dark, light);
+      if (zone === 4) tower(ctx, 384, 145, 27, 74, mid, near, '#eda5db');
+    }
+    for (const [x, y, s] of [[8,219,3.3],[48,221,2.4],[97,220,1.1],[489,220,1.7],[539,222,2.7],[564,220,3.3]]) {
+      tree(ctx, x, y, s, dark, grass);
+    }
+    for (let i = 0; i < 44; i++) {
+      const x = Math.floor(random() * 550);
+      const y = 180 + Math.floor(random() * 36);
+      ctx.fillStyle = i % 2 ? light : detail;
+      ctx.fillRect(x, y, 1 + i % 3, 2);
+    }
+  }
+
+  const chick = [
+    '..........dd.........','.........drdd........','........drrood.......','.......ddddddd.......',
+    '......dllllllld......','.....dlllyllllld.....','.....dyyyyyydlld.....','.....dyyyyyykdlddd...',
+    '....dyyyyyyyyyyyoood.','..ddyyyyyyyyyyyyood..','.dlyyyyyyyyyyydld....','.dlyyyylyyyyyydd.....',
+    '..dyyyylyyyydddd.....','...dyyyyyoodood......','....ddooooooood......','......ddddddd........',
+    '........d.d..........','.......doo.doo.......','.......ddd.ddd.......',
+  ];
+  const guardian = [
+    '...........ddd...........','..........drrd...........','.........drrrdd..........','........ddddddddd........',
+    '.......dllvvvvlld........','......dlvvvvvvvkd........','......dvvvvvdvvvddddd....','.......dvvvvvvvvvoood....',
+    '.....ddddvvvdddoodd......','...ddgldddddggdddd.......','..dglgggdggglggggdd......','.dglggggdgllllgggggd.....',
+    '.dgggggddggggggdggggd....','dgggdddddgllllgdgggggd...','dggdvvd.dgggggd.dgvvvvd..','dvvdvvd.dgggggd..dvvvvvd.',
+    'dvvvdd..ddggddd..dgvlggd.','.ddd....dvvvvd...dggbggd.','.......dvvvvvvd...dggggd.','......dvvvddvvvd...dddd..',
+    '......dvvvd.dvvvd........','......dgggd.dgggd........','.....dggggd.dggggd.......','.....dddddd.dddddd.......',
+  ];
+
+  function hero(ctx, x, floor, form, size) {
+    const colors = { d: '#373042', l: '#fff1b6', y: '#ffc65c', o: '#dd8753', r: '#ee8475', k: '#2b2938',
+      b: '#fff2be', g: '#c28b56', v: '#8a659f' };
+    if (form >= 2) {
+      colors.l = '#eac98d';
+      pixels(ctx, guardian, colors, x - Math.floor(12 * size), floor - 24 * size, size);
+      return;
+    }
+    if (form === 1) {
+      colors.y = '#f0ac52';
+      colors.r = '#dd6b56';
+    }
+    pixels(ctx, chick, colors, x - Math.floor(10 * size), floor - 19 * size, size);
+    if (form === 1) {
+      ctx.fillStyle = '#66bfd1';
+      ctx.fillRect(x-4*size,floor-9*size,9*size,2*size);
+      ctx.fillStyle = '#3b778d';
+      ctx.fillRect(x-5*size,floor-8*size,3*size,3*size);
+    }
+  }
+
+  function portrait(canvas, form) {
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, 64, 64);
+    hero(ctx, 32, 54, form, 2);
+  }
+
+  const slime = [
+    '........dddddd........','......ddlllllldd......','....ddlllllllllldd....','...dllvvlvvvvvllvvd...',
+    '..dllvvvvvvvvvvvvvvd..','.dvvvvdvvvvvvdvvvvvvd.','.dvvvvdvvvvvvdvvvvvvd.','dvvvvvvvvkvvvvvvvvvvvd',
+    'dvvvvvvvvvvvvvvvvvvvvd','dwwwwvvvvvvvvvvvvwwwwd','.ddwwwwwwwwwwwwwwwwdd.','...dddddddddddddddd...',
+  ];
+  const monster = [
+    '......dd........dd......','......dld......dld......','.......dld....dld.......','.......ddvddddvdd.......',
+    '......dvvvvvvvvvvd......','.....dvvvkvvvkvvvvd.....','.....dvllvvvvvllvvd.....','....ddvvvdddddvvvdd.....',
+    '...dwwddvvvvvvvddwwd....','..dwwvvdvlllvvvdvvwwd...','.dwwvvvdvvllvvvdvvvwwd..',
+    '.dwwvvddvvvvvvvddvvwwd..','.dwwdd.dwwvvvwwd.ddwwd..','..dd....ddddddd....dd...',
+    '.......dwwd.dwwd........','......dwwwd.dwwwd.......','......ddddd.ddddd.......',
+  ];
+
+  function foe(ctx, x, floor, zone, boss, hit) {
+    const colors = {
+      d: '#242d3f', k: '#2c3347', l: ['#d9f49f','#a7e7c0','#dddff7','#ffc681','#f7b7db'][zone],
+      v: ['#8cd36a','#64b595','#a3b9e8','#e78b68','#b96f9e'][zone],
+      w: ['#53a884','#458c85','#687eae','#a65c66','#734c8b'][zone],
+    };
+    if (hit) colors.v = '#ffcfc4';
+    const rows = boss ? monster : slime;
+    const size = boss ? 3 : 2.8;
+    pixels(ctx, rows, colors, x - Math.floor(rows[0].length * size / 2), floor - Math.floor(rows.length * size), size);
+    if (zone === 4 && boss) pixels(ctx, icons.crown, iconColors, x-9, floor-62, 2);
+  }
+
+  function arena(canvas, landscapeCanvas, zone, form, boss, active, effect) {
+    const ctx = canvas.getContext('2d');
+    const colors = palettes[zone];
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(landscapeCanvas, 109, 52, 400, 147, 0, 0, 420, 151);
+    ctx.fillStyle = '#12233834';
+    ctx.fillRect(0, 0, 420, 151);
+    const random = noise(314 + zone);
+    ridge(ctx, 109, 15, colors[7], random, 420);
+    ridge(ctx, 137, 5, colors[8], random, 420);
+    for (let i = 0; i < 105; i++) {
+      ctx.fillStyle = [colors[6], colors[5], colors[9]][i % 3];
+      ctx.fillRect(Math.floor(random()*420), 116+Math.floor(random()*34), 1+i%4, 1);
+    }
+    const jump = effect ? Math.sin(effect.progress * Math.PI) : 0;
+    const playerX = 104 + Math.round(effect?.target === 'enemy' ? jump * 36 : 0);
+    const enemyX = 311 - Math.round(effect?.target === 'player' ? jump * 25 : 0);
+    for (const x of [104, 311]) {
+      ctx.fillStyle = '#141b2f7d';
+      ctx.beginPath();
+      ctx.ellipse(x, 125, 31, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    hero(ctx, playerX, 125 - Math.round(effect?.target === 'enemy' ? jump * 7 : 0), form, form === 2 ? 3 : 2.8);
+    if (active) foe(ctx, enemyX, 125, zone, boss, effect?.target === 'enemy' && jump > .38);
+    if (effect && jump > .25) {
+      const targetX = effect.target === 'enemy' ? 311 : 104;
+      pixels(ctx, icons[effect.icon] || icons.star, iconColors, targetX + 16, 72 - Math.round(jump*13), 2);
+    }
+  }
+
+  return { icon, landscape, portrait, arena };
+})();
+
+'use strict';
+
+const Rules = (() => {
+  const forms = ['见习小鸡', '赤羽战鸡', '灭霸鸡'];
+  const stats = [
+    { id: 'hp', name: '生命', icon: 'heart', bonus: 14, hint: '提高最大生命值' },
+    { id: 'attack', name: '攻击', icon: 'swords', bonus: 3, hint: '提高普攻和伤害技能的威力' },
+    { id: 'defense', name: '防御', icon: 'shield', bonus: 2, hint: '降低受到的伤害' },
+    { id: 'crit', name: '暴击', icon: 'bolt', bonus: 3, hint: '提高造成 1.5 倍伤害的概率' },
+  ];
+
+  const chapters = [
+    { label: '第一章', name: '静风草原', field: '草地遭遇战', icon: 'grass', level: 1,
+      story: '风车停了，村里的星火也不见了。小鸡循着草地上的脚印，迈出了第一步。',
+      foes: [
+        { name: '露珠史莱姆', hp: 61, attack: 15, defense: 3, xp: 46, heavy: '黏液弹' },
+        { name: '荆刺团长', hp: 107, attack: 20, defense: 5, xp: 66, heavy: '荆刺冲撞' },
+      ] },
+    { label: '第二章', name: '低语森林', field: '林间遭遇战', icon: 'tree', level: 3,
+      story: '失踪的星火在林里闪了一下。古树守卫拦在小径尽头，胸口缠着一缕魔王的影子。',
+      foes: [
+        { name: '苔影孢子', hp: 148, attack: 24, defense: 6, xp: 87, heavy: '毒雾喷发' },
+        { name: '古树守卫', hp: 212, attack: 31, defense: 9, xp: 100, heavy: '树根横扫' },
+      ] },
+    { label: '第三章', name: '霜脊高地', field: '雪原遭遇战', icon: 'snow', level: 5,
+      story: '雪线之上埋着先代战鸡的铠甲。小鸡拾起它，在冰面上看到了自己的新模样。',
+      foes: [
+        { name: '碎冰灵', hp: 245, attack: 35, defense: 10, xp: 120, heavy: '冰棱齐射' },
+        { name: '霜角巨兽', hp: 322, attack: 42, defense: 13, xp: 133, heavy: '冰崖震击' },
+      ] },
+    { label: '第四章', name: '熔火裂谷', field: '裂谷遭遇战', icon: 'flame', level: 7,
+      story: '裂谷深处的炉火唤醒了铠甲。羽翼长成能撑开石门的臂膀，小鸡终于明白星火为何选中了自己。',
+      foes: [
+        { name: '熔岩火种', hp: 365, attack: 46, defense: 14, xp: 155, heavy: '熔火飞溅' },
+        { name: '灰烬执刑官', hp: 436, attack: 54, defense: 17, xp: 174, heavy: '炉心破碎' },
+      ] },
+    { label: '第五章', name: '黯影王座', field: '王座决战', icon: 'crown', level: 9,
+      story: '魔王把星火锁在王座下面。灭霸鸡踏进大殿，身后的长影一路铺到村口。',
+      ending: '魔王倒下了。灭霸鸡衔着星火回到村子，静风草原的风车终于再一次转动。',
+      foes: [
+        { name: '黯羽哨兵', hp: 495, attack: 59, defense: 18, xp: 192, heavy: '夜幕突袭' },
+        { name: '黯影魔王', hp: 710, attack: 72, defense: 20, xp: 230, heavy: '黯星坠落', final: true },
+      ] },
+  ];
+
+  const skills = [
+    { id: 'peck', name: '疾风啄击', level: 1, icon: 'claw', tone: 'gold', power: 1.65, cooldown: 1 },
+    { id: 'shell', name: '蛋壳护体', level: 1, icon: 'shield', tone: 'blue', power: 0, cooldown: 2, guard: .74, heal: .13 },
+    { id: 'charge', name: '铁羽冲锋', level: 2, icon: 'wind', tone: 'blue', power: 2.0, cooldown: 2, guard: .29 },
+    { id: 'ember', name: '烈焰羽刃', level: 3, icon: 'flame', tone: 'gold', power: 2.1, cooldown: 2, burn: .23 },
+    { id: 'frost', name: '寒霜战吼', level: 4, icon: 'snow', tone: 'blue', power: 2.45, cooldown: 3, guard: .58 },
+    { id: 'storm', name: '奔雷连爪', level: 5, icon: 'bolt', tone: 'gold', power: 2.85, cooldown: 2 },
+    { id: 'drain', name: '星羽回旋', level: 6, icon: 'star', tone: 'violet', power: 3.1, cooldown: 2, heal: .22 },
+    { id: 'meteor', name: '焚天陨羽', level: 7, icon: 'flame', tone: 'gold', power: 3.55, cooldown: 3, burn: .42 },
+    { id: 'gravity', name: '重力战锤', level: 8, icon: 'orb', tone: 'violet', power: 4.05, cooldown: 3, guard: .64 },
+    { id: 'nova', name: '万星破晓', level: 9, icon: 'star', tone: 'gold', power: 4.65, cooldown: 3, heal: .23 },
+  ];
+  const skillById = Object.fromEntries(skills.map(skill => [skill.id, skill]));
+  const maxLevel = 15;
+  const maxRank = 5;
+  const xpNeeded = level => 40 + (level - 1) * 20;
+  const form = level => level >= 8 ? 2 : level >= 4 ? 1 : 0;
+  const encounter = state => chapters[state.zone].foes[state.stage];
+  const available = (state, skill) => state.level >= skill.level;
+  const rank = (state, skill) => state.ranks[skill.id] || 1;
+  const power = (state, skill) => skill.power && skill.power + (rank(state, skill) - 1) * .23;
+  const healRate = (state, skill) => skill.heal ? skill.heal + (rank(state, skill) - 1) * .025 : 0;
+  const guardRate = (state, skill) => skill.guard ? Math.min(.89, skill.guard + (rank(state, skill) - 1) * .03) : 0;
+  const burnRate = (state, skill) => skill.burn ? skill.burn + (rank(state, skill) - 1) * .04 : 0;
+  const atCamp = state => state.battle.result !== 'active' || state.battle.turn === 1;
+  const percent = value => Math.round(value * 100);
+
+  function totals(state) {
+    const growth = state.level - 1;
+    const evolution = form(state.level);
+    return {
+      hp: 82 + growth * 10 + evolution * 16 + state.attributes.hp * 14,
+      attack: 15 + growth * 4 + evolution * 6 + state.attributes.attack * 3,
+      defense: 4 + growth * 2 + evolution * 3 + state.attributes.defense * 2,
+      crit: Math.min(70, 7 + growth + state.attributes.crit * 3),
+    };
+  }
+
+  function log(state, message, tone = '') {
+    state.log.unshift({ message, tone });
+    state.log.length = Math.min(state.log.length, 28);
+  }
+
+  function start(state, zone, stage) {
+    state.zone = zone;
+    state.stage = stage;
+    state.battle = { hp: totals(state).hp, enemyHp: encounter(state).hp, turn: 1, cooldowns: {}, burn: 0, result: 'active' };
+    log(state, `${encounter(state).name}出现了。`, 'warn');
+  }
+
+  function fresh() {
+    const state = {
+      version: 1, level: 1, xp: 0, statPoints: 0, skillPoints: 0,
+      attributes: { hp: 0, attack: 0, defense: 0, crit: 0 }, ranks: {},
+      slots: ['peck', 'shell'], clears: chapters.map(() => 0),
+      zone: 0, stage: 0, battle: null, sound: false, log: [],
+    };
+    log(state, '小鸡带着疾风啄击和蛋壳护体，离开了村庄。');
+    start(state, 0, 0);
+    return state;
+  }
+
+  function unlockedChapter(state, index) {
+    return index === 0 || state.clears[index - 1] === chapters[index - 1].foes.length;
+  }
+
+  function selectChapter(state, index) {
+    if (!atCamp(state) || !unlockedChapter(state, index) || index === state.zone) return false;
+    const length = chapters[index].foes.length;
+    const stage = state.clears[index] === length ? 0 : state.clears[index];
+    start(state, index, stage);
+    return true;
+  }
+
+  function advance(state) {
+    const { result } = state.battle;
+    if (result === 'lost') start(state, state.zone, state.stage);
+    else if (result === 'won' && state.stage + 1 < chapters[state.zone].foes.length) start(state, state.zone, state.stage + 1);
+    else if (result === 'won' && state.zone + 1 < chapters.length) {
+      const zone = state.zone + 1;
+      start(state, zone, state.clears[zone] % chapters[zone].foes.length);
+    } else if (result === 'won') start(state, state.zone, 0);
+    else return false;
+    return true;
+  }
+
+  function retreat(state) {
+    if (atCamp(state)) return false;
+    state.battle.result = 'lost';
+    log(state, '小鸡撤回营地，准备再战。', 'warn');
+    return true;
+  }
+
+  function spendStat(state, stat) {
+    if (!atCamp(state) || state.statPoints < 1 || !stats.some(item => item.id === stat)) return false;
+    state.statPoints--;
+    state.attributes[stat]++;
+    if (stat === 'hp' && state.battle.result === 'active') state.battle.hp = totals(state).hp;
+    return true;
+  }
+
+  function equip(state, id, slot) {
+    const skill = skillById[id];
+    if (!atCamp(state) || !skill || !available(state, skill) || ![0, 1].includes(slot) || state.slots[slot] === id) return false;
+    const other = state.slots.indexOf(id);
+    if (other !== -1) state.slots[other] = state.slots[slot];
+    state.slots[slot] = id;
+    return true;
+  }
+
+  function upgrade(state, id) {
+    const skill = skillById[id];
+    if (!atCamp(state) || !skill || !available(state, skill) || state.skillPoints < 1 || rank(state, skill) >= maxRank) return false;
+    state.ranks[id] = rank(state, skill) + 1;
+    state.skillPoints--;
+    return true;
+  }
+
+  function describe(state, skill) {
+    const parts = [];
+    if (skill.power) parts.push(`${power(state, skill).toFixed(2)} 倍攻击`);
+    if (skill.heal) parts.push(`回复 ${percent(healRate(state, skill))}% 生命`);
+    if (skill.guard) parts.push(`本回合减伤 ${percent(guardRate(state, skill))}%`);
+    if (skill.burn) parts.push(`灼烧 2 回合，每回合 ${percent(burnRate(state, skill))}% 攻击`);
+    parts.push(`冷却 ${skill.cooldown} 回合`);
+    return parts.join(' · ');
+  }
+
+  function intent(state) {
+    const { turn, enemyHp } = state.battle;
+    const enemy = encounter(state);
+    const enraged = enemy.final && enemyHp <= enemy.hp / 2;
+    const heavy = enraged ? turn % 2 === 0 : turn % 3 === 0;
+    const scale = heavy ? (enraged ? 1.95 : 1.7) : (enraged ? 1.15 : 1);
+    const name = heavy ? (enraged ? '王座崩裂' : enemy.heavy) : (enraged ? '狂暴爪击' : '普通攻击');
+    return { name, damage: Math.max(3, Math.round(enemy.attack * scale - totals(state).defense)), heavy, enraged };
+  }
+
+  function award(state) {
+    const { zone, stage } = state;
+    const alreadyCleared = state.clears[zone] > stage;
+    const enemy = encounter(state);
+    if (!alreadyCleared) state.clears[zone] = stage + 1;
+    const xp = alreadyCleared ? Math.ceil(enemy.xp * .4) : enemy.xp;
+    if (state.level < maxLevel) {
+      state.xp += xp;
+      log(state, `战斗胜利，获得 ${xp} 经验。`, 'good');
+    } else {
+      log(state, '战斗胜利。', 'good');
+    }
+    const oldLevel = state.level;
+    while (state.level < maxLevel && state.xp >= xpNeeded(state.level)) {
+      state.xp -= xpNeeded(state.level);
+      state.level++;
+      state.statPoints += 3;
+      state.skillPoints++;
+    }
+    if (state.level === maxLevel) state.xp = 0;
+    if (state.level > oldLevel) {
+      log(state, `升至 Lv. ${state.level}，获得 ${(state.level - oldLevel) * 3} 属性点和 ${state.level - oldLevel} 技能点。`, 'good');
+      if (form(oldLevel) !== form(state.level)) log(state, `进化为${forms[form(state.level)]}！`, 'good');
+      const unlocked = skills.filter(skill => skill.level > oldLevel && skill.level <= state.level);
+      if (unlocked.length) log(state, `解锁${unlocked.map(skill => skill.name).join('、')}。`, 'good');
+    }
+    if (enemy.final) log(state, chapters[zone].ending, 'good');
+    else if (!alreadyCleared && stage === chapters[zone].foes.length - 1) log(state, `《${chapters[zone + 1].name}》已解锁。`, 'good');
+  }
+
+  function turn(state, action, random = Math.random) {
+    const battle = state.battle;
+    const skill = skillById[action];
+    if (battle.result !== 'active') return null;
+    if (action !== 'basic' && action !== 'guard' && (!skill || !state.slots.includes(action) || battle.cooldowns[action] > 0)) return null;
+    const player = totals(state);
+    const enemy = encounter(state);
+    const forecast = intent(state);
+    const attackPower = action === 'basic' ? 1 : skill ? power(state, skill) : 0;
+    const shield = action === 'guard' ? .65 : skill ? guardRate(state, skill) : 0;
+    const healing = action === 'guard' ? .08 : skill ? healRate(state, skill) : 0;
+    let damage = 0;
+    let received = 0;
+    let recovered = 0;
+    if (attackPower) {
+      const critical = random() * 100 < player.crit;
+      damage = Math.max(1, Math.round((player.attack * attackPower - enemy.defense) * (critical ? 1.5 : 1)));
+      battle.enemyHp = Math.max(0, battle.enemyHp - damage);
+      const name = skill ? skill.name : '普通攻击';
+      log(state, `${name}${critical ? '暴击' : '命中'}，造成 ${damage} 伤害。`, 'good');
+    }
+    if (healing) {
+      recovered = Math.min(player.hp - battle.hp, Math.round(player.hp * healing));
+      battle.hp += recovered;
+    }
+    if (shield || recovered) {
+      const effects = [];
+      if (shield) effects.push(`减伤 ${percent(shield)}%`);
+      if (recovered) effects.push(`回复 ${recovered} 生命`);
+      log(state, `${skill ? skill.name : '防御'}生效，${effects.join('，')}。`, 'good');
+    }
+    if (battle.burn > 0 && battle.enemyHp > 0) {
+      battle.enemyHp = Math.max(0, battle.enemyHp - battle.burnDamage);
+      battle.burn--;
+      log(state, `${enemy.name}受到 ${battle.burnDamage} 灼烧伤害。`, 'good');
+    }
+    if (skill?.burn) {
+      battle.burn = 2;
+      battle.burnDamage = Math.round(player.attack * burnRate(state, skill));
+    }
+    if (battle.enemyHp === 0) {
+      battle.result = 'won';
+      award(state);
+    } else {
+      received = Math.max(1, Math.round(forecast.damage * (1 - shield)));
+      battle.hp = Math.max(0, battle.hp - received);
+      log(state, `${enemy.name}使用${forecast.name}，小鸡受到 ${received} 伤害。`, forecast.heavy ? 'warn' : '');
+      if (battle.hp === 0) {
+        battle.result = 'lost';
+        log(state, '小鸡退回营地，可以调整加点与技能后再战。', 'warn');
+      }
+    }
+    for (const id of state.slots) battle.cooldowns[id] = Math.max(0, (battle.cooldowns[id] || 0) - 1);
+    if (skill) battle.cooldowns[skill.id] = skill.cooldown;
+    battle.turn++;
+    return { damage, received, recovered, icon: skill?.icon || (action === 'guard' ? 'shield' : 'claw') };
+  }
+
+  function valid(state) {
+    return state?.version === 1 && Number.isInteger(state.level) && state.level >= 1 && state.level <= maxLevel
+      && state.attributes && stats.every(stat => Number.isInteger(state.attributes[stat.id]))
+      && state.ranks && state.slots?.length === 2 && state.slots[0] !== state.slots[1]
+      && state.slots.every(id => skillById[id] && available(state, skillById[id]))
+      && Array.isArray(state.clears) && state.clears.length === chapters.length
+      && Array.isArray(state.log) && chapters[state.zone]?.foes[state.stage]
+      && state.battle && ['active', 'won', 'lost'].includes(state.battle.result)
+      && Number.isFinite(state.battle.hp) && Number.isFinite(state.battle.enemyHp)
+      && state.battle.cooldowns;
+  }
+
+  return { forms, stats, chapters, skills, skillById, maxLevel, maxRank, xpNeeded, form, encounter, available, rank,
+    atCamp, totals, fresh, unlockedChapter, selectChapter, advance, retreat, spendStat, equip, upgrade, describe, intent, turn, valid };
+})();
+
+'use strict';
+
+(() => {
+  const $ = id => document.getElementById(id);
+  const saveKey = 'chick-odyssey-v1';
+  const dialog = $('dialog');
+  const dialogBody = $('dialog-body');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const actions = [
+    { id: 'basic', name: '普通攻击', icon: 'swords', detail: '无冷却' },
+    { id: 'guard', name: '防御', icon: 'shield', tone: 'blue', detail: '减伤 · 回复' },
+  ];
+  let state = restore();
+  let dialogKind;
+  let selectedSlot = 0;
+  let audioContext;
+  let animating = false;
+  let lastLog;
+  let toastTimer;
+
+  function restore() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(saveKey));
+      if (Rules.valid(saved)) return saved;
+    } catch {
+      // The page also runs in browsers that block this storage origin.
+    }
+    return Rules.fresh();
+  }
+
+  function save() {
+    const indicator = $('save-status');
+    try {
+      localStorage.setItem(saveKey, JSON.stringify(state));
+      indicator.textContent = '自动存档';
+      indicator.removeAttribute('data-failed');
+      $('game-save-note').textContent = '进度保存在当前浏览器';
+    } catch {
+      indicator.textContent = '临时进度';
+      indicator.setAttribute('data-failed', '');
+      $('game-save-note').textContent = '当前浏览器无法写入存档，关闭页面后进度会丢失';
+    }
+  }
+
+  function icon(name, className = '') {
+    return `<canvas width="24" height="24" data-icon="${name}" class="${className}" aria-hidden="true"></canvas>`;
+  }
+
+  function paintIcons(root = document) {
+    for (const canvas of root.querySelectorAll('canvas[data-icon]')) PixelArt.icon(canvas, canvas.dataset.icon);
+  }
+
+  function meter(id, value, max) {
+    const el = $(id);
+    el.setAttribute('aria-valuemin', '0');
+    el.setAttribute('aria-valuenow', value);
+    el.setAttribute('aria-valuemax', max);
+    el.firstElementChild.style.width = `${100 * value / max}%`;
+  }
+
+  function notify(message) {
+    const toast = $('toast');
+    toast.textContent = message;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.hidden = true; }, 2200);
+  }
+
+  function playSound(type) {
+    if (!state.sound) return;
+    const Constructor = window.AudioContext || window.webkitAudioContext;
+    if (!Constructor) return;
+    try {
+      audioContext ||= new Constructor();
+      if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+      const tones = { click: [530], hit: [420, 275], guard: [250, 360], win: [440, 554, 659, 880], loss: [392, 311, 220] };
+      tones[type].forEach((frequency, index) => {
+        const time = audioContext.currentTime + index * .075;
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = 'triangle';
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(.075, time);
+        gain.gain.exponentialRampToValueAtTime(.001, time + .14);
+        oscillator.connect(gain).connect(audioContext.destination);
+        oscillator.start(time);
+        oscillator.stop(time + .145);
+      });
+    } catch {
+      // Audio can be disabled at the browser level.
+    }
+  }
+
+  function renderSound() {
+    const sound = $('sound-button');
+    const label = state.sound ? '关闭音效' : '开启音效';
+    sound.setAttribute('aria-label', label);
+    sound.title = label;
+    sound.setAttribute('aria-pressed', state.sound);
+    sound.firstElementChild.dataset.icon = state.sound ? 'sound' : 'mute';
+    paintIcons(sound);
+  }
+
+  function renderCharacter() {
+    const form = Rules.form(state.level);
+    const totals = Rules.totals(state);
+    $('form-name').textContent = Rules.forms[form];
+    $('player-level').textContent = `LV. ${state.level}`;
+    const max = state.level === Rules.maxLevel;
+    const needed = Rules.xpNeeded(state.level);
+    $('xp-text').textContent = max ? '等级已满' : `${state.xp} / ${needed}`;
+    meter('xp-meter', max ? needed : state.xp, needed);
+    $('mini-stats').innerHTML = Rules.stats.map(stat => `<div><dt>${icon(stat.icon)}${stat.name}</dt><dd>${totals[stat.id]}${stat.id === 'crit' ? '%' : ''}</dd></div>`).join('');
+    $('stat-dot').hidden = state.statPoints === 0;
+    $('skill-dot').hidden = state.skillPoints === 0;
+    $('attributes-button').setAttribute('aria-label', `属性加点，剩余 ${state.statPoints} 点`);
+    $('skills-button').setAttribute('aria-label', `技能配置，剩余 ${state.skillPoints} 技能点`);
+    PixelArt.portrait($('portrait'), form);
+    paintIcons($('mini-stats'));
+  }
+
+  function renderMap() {
+    const camp = Rules.atCamp(state);
+    $('chapter-list').innerHTML = Rules.chapters.map((chapter, index) => {
+      const current = state.zone === index;
+      const unlocked = Rules.unlockedChapter(state, index);
+      const cleared = state.clears[index] === chapter.foes.length;
+      const marker = unlocked ? cleared ? 'check' : current ? 'flag' : '' : 'lock';
+      const status = unlocked ? cleared ? '已通关' : `推荐 Lv. ${chapter.level}` : '未解锁';
+      return `<li><button class="chapter-button" type="button" data-chapter="${index}"${!unlocked || (!camp && !current) ? ' disabled' : ''}${current ? ' aria-current="step" aria-disabled="true"' : ''}>
+        <span class="map-icon">${icon(chapter.icon)}</span><span class="chapter-label"><strong>${chapter.name}</strong><small>${status}</small></span>
+        ${marker ? icon(marker, 'chapter-marker') : ''}</button></li>`;
+    }).join('');
+    paintIcons($('chapter-list'));
+  }
+
+  function drawArena(effect) {
+    PixelArt.arena($('arena-art'), $('landscape-art'), state.zone, Rules.form(state.level),
+      state.stage > 0, state.battle.result !== 'won' || !!effect, effect);
+  }
+
+  function renderEncounter(preferredAction) {
+    const chapter = Rules.chapters[state.zone];
+    const enemy = Rules.encounter(state);
+    const totals = Rules.totals(state);
+    const { battle } = state;
+    const active = battle.result === 'active';
+    const won = battle.result === 'won';
+    const final = !!enemy.final;
+    const lastInChapter = state.stage === chapter.foes.length - 1;
+    $('chapter-kicker').textContent = chapter.label;
+    $('chapter-title').textContent = chapter.name;
+    $('chapter-level').textContent = `推荐等级 Lv. ${chapter.level}`;
+    $('chapter-story').textContent = final && state.clears[state.zone] === chapter.foes.length ? chapter.ending : chapter.story;
+    $('chapter-progress').textContent = `${state.clears[state.zone]} / ${chapter.foes.length} 已击败`;
+    $('battle-title').textContent = chapter.field;
+    $('battle-phase').textContent = `第 ${state.stage + 1} 场 / 共 ${chapter.foes.length} 场`;
+    $('player-hud-name').textContent = Rules.forms[Rules.form(state.level)];
+    $('enemy-hud-name').textContent = enemy.name;
+    $('player-hp-text').textContent = `${battle.hp} / ${totals.hp}`;
+    $('enemy-hp-text').textContent = `${battle.enemyHp} / ${enemy.hp}`;
+    meter('player-health', battle.hp, totals.hp);
+    meter('enemy-health', battle.enemyHp, enemy.hp);
+    $('intent').hidden = !active;
+    if (active) {
+      const forecast = Rules.intent(state);
+      $('intent-text').textContent = `第 ${battle.turn} 回合 · 敌方预告 ${forecast.name}（${forecast.damage} 伤害）`;
+    }
+    const banner = $('battle-banner');
+    banner.hidden = active;
+    banner.textContent = won ? final ? '星火归来 · 冒险完成' : '战斗胜利' : '营地休整';
+    const next = $('continue-button');
+    next.hidden = active;
+    next.textContent = won ? final ? '重游王座' : lastInChapter ? '前往下一章' : '迎战下一场' : '重新挑战';
+    $('retreat-button').hidden = !active || battle.turn === 1;
+    $('battle-hint').textContent = active ? battle.turn === 1 ? '点击行动开始战斗。每场开战前可以调整属性和技能。' : '重击前可防御，技能冷却时可用普攻。'
+      : won ? final ? '魔王已倒下，星火回到了村子。' : '下一场战斗开始时会恢复满血。' : '可以先加点、调整技能，或回到已解锁章节练级。';
+    PixelArt.landscape($('landscape-art'), state.zone);
+    drawArena();
+    renderActions(preferredAction);
+  }
+
+  function renderActions(preferredAction) {
+    const old = document.activeElement?.dataset.action;
+    const options = [actions[0], ...state.slots.map(id => Rules.skillById[id]), actions[1]];
+    const active = state.battle.result === 'active';
+    $('actions').innerHTML = options.map((action, index) => {
+      const cooldown = state.battle.cooldowns[action.id] || 0;
+      const detail = cooldown ? `冷却 ${cooldown} 回合` : action.level ? `技能 ${index} · Lv. ${Rules.rank(state, action)}` : action.detail;
+      const hint = action.level ? Rules.describe(state, action) : action.id === 'guard' ? '本回合减伤 65% 并回复 8% 生命' : '按当前攻击力造成伤害';
+      return `<button class="action" type="button" data-action="${action.id}" data-tone="${action.tone || ''}"${!active || cooldown || animating ? ' disabled' : ''} aria-keyshortcuts="${index + 1}" aria-label="${action.name}，${detail}" title="${hint}">
+        <span class="action-icon">${icon(action.icon)}</span><span><strong>${action.name}</strong><small>${detail}</small></span></button>`;
+    }).join('');
+    paintIcons($('actions'));
+    const focus = preferredAction || old;
+    if (focus && !animating) {
+      if (!active) $('continue-button').focus({ preventScroll: true });
+      else {
+        const button = $('actions').querySelector(`[data-action="${focus}"]:enabled`) || $('actions').querySelector('button:enabled');
+        button?.focus({ preventScroll: true });
+      }
+    }
+  }
+
+  function renderLog() {
+    const signature = JSON.stringify(state.log);
+    if (lastLog === signature) return;
+    const log = $('combat-log');
+    const entries = state.log.map(entry => {
+      const item = document.createElement('li');
+      item.textContent = entry.message;
+      if (entry.tone) item.dataset.tone = entry.tone;
+      return item;
+    });
+    log.replaceChildren(...entries);
+    log.scrollTop = 0;
+    lastLog = signature;
+  }
+
+  function render(preferredAction) {
+    renderCharacter();
+    renderMap();
+    renderEncounter(preferredAction);
+    renderLog();
+  }
+
+  function act(id) {
+    if (animating || dialog.open) return;
+    const focus = document.activeElement?.dataset.action;
+    const result = Rules.turn(state, id);
+    if (!result) return;
+    save();
+    const status = state.battle.result;
+    playSound(status === 'won' ? 'win' : status === 'lost' ? 'loss' : result.damage ? 'hit' : 'guard');
+    if (reducedMotion.matches) {
+      render(focus);
+      return;
+    }
+    animating = true;
+    $('actions').setAttribute('aria-busy', 'true');
+    const target = result.damage ? 'enemy' : 'player';
+    const start = performance.now();
+    function frame(now) {
+      const progress = (now - start) / 245;
+      if (progress < 1) {
+        drawArena({ target, progress, icon: result.icon });
+        requestAnimationFrame(frame);
+      } else {
+        animating = false;
+        $('actions').removeAttribute('aria-busy');
+        render(document.activeElement === document.body ? focus : undefined);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function renderDialog() {
+    const camp = Rules.atCamp(state);
+    if (dialogKind === 'attributes') {
+      const totals = Rules.totals(state);
+      $('dialog-title').textContent = '属性加点';
+      dialogBody.innerHTML = `
+        <p class="dialog-description">${camp ? '每次升级获得 3 点属性点。' : '回到营地或结束本场战斗后可分配属性点。'}</p>
+        <p class="dialog-points">剩余 ${state.statPoints} 点属性</p>
+        <div class="dialog-list">${Rules.stats.map(stat => {
+          const limited = stat.id === 'crit' && totals.crit >= 70;
+          return `<div class="upgrade-row">${icon(stat.icon)}<div><strong>${stat.name} ${totals[stat.id]}${stat.id === 'crit' ? '%' : ''}</strong><small>${stat.hint} · 每点 +${stat.bonus}${stat.id === 'crit' ? '%（上限 70%）' : ''}</small></div>
+            <div class="upgrade-actions"><button class="quiet-button" type="button" data-stat="${stat.id}" aria-label="提高${stat.name}"${!camp || !state.statPoints || limited ? ' disabled' : ''}>${limited ? '已满' : '加 1 点'}</button></div></div>`;
+        }).join('')}</div>`;
+    } else if (dialogKind === 'skills') {
+      $('dialog-title').textContent = '技能配置';
+      dialogBody.innerHTML = `
+        <p class="dialog-description">${camp ? '先选一个技能槽，再装备技能。每次升级获得 1 点技能点，技能最高 5 级。' : '回到营地或结束本场战斗后可更换和升级技能。'}</p>
+        <p class="dialog-points">剩余 ${state.skillPoints} 点技能</p>
+        <div class="slots">${state.slots.map((id, i) => `<button class="slot" type="button" aria-pressed="${selectedSlot === i}" data-slot="${i}">槽 ${i + 1} · ${Rules.skillById[id].name}</button>`).join('')}</div>
+        <div class="dialog-list">${Rules.skills.map(skill => {
+          const open = Rules.available(state, skill);
+          const rank = Rules.rank(state, skill);
+          const slot = state.slots.indexOf(skill.id);
+          return `<div class="upgrade-row"${open ? '' : ' data-locked'}>${icon(skill.icon)}<div><strong>${skill.name} <span class="level">${open ? `Lv. ${rank}` : `Lv. ${skill.level} 解锁`}</span></strong><small>${Rules.describe(state, skill)}</small></div>
+            <div class="upgrade-actions">${open ? `<button class="quiet-button" type="button" aria-label="升级${skill.name}" data-upgrade="${skill.id}"${!camp || !state.skillPoints || rank === Rules.maxRank ? ' disabled' : ''}>${rank === Rules.maxRank ? '满级' : '升级'}</button>
+            <button class="quiet-button" type="button" aria-label="装备${skill.name}到技能槽 ${selectedSlot + 1}" data-equip="${skill.id}"${!camp || slot === selectedSlot ? ' disabled' : ''}>${slot === selectedSlot ? '已装备' : slot >= 0 ? '交换槽位' : '装备'}</button>` : icon('lock')}</div></div>`;
+        }).join('')}</div>`;
+    } else if (dialogKind === 'reset') {
+      $('dialog-title').textContent = '重开冒险';
+      dialogBody.innerHTML = '<p class="dialog-description">重开将清除当前浏览器里的角色、加点与战斗进度。</p><div class="reset-actions"><button class="quiet-button" type="button" data-back>返回</button><button class="primary-button" type="button" data-reset>确认重开</button></div>';
+    } else {
+      $('dialog-title').textContent = '玩法说明';
+      dialogBody.innerHTML = `
+        <ol class="help-list">
+          <li>用普攻、两个已装备技能或防御行动，之后敌人会按预告出招。电脑可用 1、2、3、4，手机直接点按钮。</li>
+          <li>防御减伤 65%，并在敌人攻击前回复 8% 最大生命。技能用过后需等待相应回合才能再次使用。</li>
+          <li>每次升级获得 3 点属性和 1 点技能。Lv. 4 进化为赤羽战鸡，Lv. 8 进化为灭霸鸡。开战前或战后可加点和配置技能。</li>
+          <li>每章击败两个敌人即可解锁下一章。败退后可以重试，重打已通关的关卡也能获得经验。</li>
+        </ol><div class="reset-actions"><button class="quiet-button" type="button" data-show-reset>重开冒险</button></div>`;
+    }
+    paintIcons(dialogBody);
+  }
+
+  function openDialog(kind) {
+    if (animating) return;
+    dialogKind = kind;
+    selectedSlot = 0;
+    renderDialog();
+    dialog.showModal();
+    $('dialog-close').focus();
+  }
+
+  $('actions').addEventListener('click', event => {
+    const button = event.target.closest('[data-action]');
+    if (button) act(button.dataset.action);
+  });
+  $('chapter-list').addEventListener('click', event => {
+    const button = event.target.closest('[data-chapter]');
+    if (animating || !button || !Rules.selectChapter(state, Number(button.dataset.chapter))) return;
+    save();
+    render();
+    $('adventure').focus({ preventScroll: true });
+    $('adventure').scrollIntoView({ block: 'nearest', behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+  });
+  $('continue-button').addEventListener('click', () => {
+    if (animating || !Rules.advance(state)) return;
+    save();
+    render('basic');
+  });
+  $('retreat-button').addEventListener('click', () => {
+    if (animating || !Rules.retreat(state)) return;
+    save();
+    render('basic');
+  });
+  $('sound-button').addEventListener('click', () => {
+    state.sound = !state.sound;
+    playSound('click');
+    renderSound();
+    save();
+  });
+  $('help-button').addEventListener('click', () => openDialog('help'));
+  $('attributes-button').addEventListener('click', () => openDialog('attributes'));
+  $('skills-button').addEventListener('click', () => openDialog('skills'));
+  $('dialog-close').addEventListener('click', () => dialog.close());
+  dialogBody.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const { stat, equip, upgrade, slot, showReset, back, reset } = button.dataset;
+    if (reset !== undefined) {
+      const sound = state.sound;
+      state = Rules.fresh();
+      state.sound = sound;
+      dialog.close();
+      save();
+      render();
+      notify('新的冒险开始了。');
+      return;
+    }
+    if (showReset !== undefined || back !== undefined) {
+      dialogKind = showReset !== undefined ? 'reset' : 'help';
+      renderDialog();
+      $('dialog-close').focus();
+      return;
+    }
+    let changed = false;
+    let focus;
+    if (slot !== undefined) {
+      selectedSlot = Number(slot);
+      focus = `[data-slot="${slot}"]`;
+    } else if (stat) {
+      changed = Rules.spendStat(state, stat);
+      focus = `[data-stat="${stat}"]`;
+    } else if (equip) {
+      changed = Rules.equip(state, equip, selectedSlot);
+      focus = `[data-slot="${selectedSlot}"]`;
+    } else if (upgrade) {
+      changed = Rules.upgrade(state, upgrade);
+      focus = `[data-upgrade="${upgrade}"]`;
+    }
+    if (!changed && slot === undefined) return;
+    if (changed) {
+      save();
+      render();
+    }
+    const scroll = dialog.scrollTop;
+    renderDialog();
+    dialog.scrollTop = scroll;
+    const target = dialogBody.querySelector(`${focus}:enabled`);
+    (target || $('dialog-close')).focus({ preventScroll: true });
+  });
+  document.addEventListener('keydown', event => {
+    if (dialog.open || event.repeat || event.ctrlKey || event.altKey || event.metaKey || !/^[1-4]$/.test(event.key)) return;
+    const buttons = $('actions').querySelectorAll('button');
+    const button = buttons[Number(event.key) - 1];
+    if (button && !button.disabled) {
+      event.preventDefault();
+      act(button.dataset.action);
+    }
+  });
+
+  paintIcons();
+  renderSound();
+  render();
+  save();
+})();
+</script>
+</body>
+</html>
